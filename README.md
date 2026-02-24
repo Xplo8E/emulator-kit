@@ -26,6 +26,8 @@ It does **not** depend on project Python modules.
 - `scripts/root_check.sh`: verify root/su behavior
 - `scripts/stop_emulator.sh`: stop emulator by serial
 - `scripts/setup_frida_server.sh`: detect ABI, install and start Frida server
+- `scripts/setup_termux.sh`: install Termux and bootstrap toolchain packages
+- `scripts/termux_check.sh`: verify Termux bootstrap/toolchain paths
 
 ## Quick Start
 
@@ -38,6 +40,9 @@ It does **not** depend on project Python modules.
    - Headless: `./scripts/launch_headless.sh`
 4. Check root:
    - `./scripts/root_check.sh`
+5. Optional Termux setup (for droidot-style on-device compile flows):
+   - `./scripts/setup_termux.sh emulator-5554`
+   - `./scripts/termux_check.sh emulator-5554`
 
 ## SDK Path Detection
 
@@ -68,6 +73,40 @@ Override version:
 FRIDA_VERSION=16.7.11 ./scripts/setup_frida_server.sh emulator-5554
 ```
 
+## Termux Support
+
+Install Termux and bootstrap compiler/runtime packages on emulator/device:
+
+```bash
+./scripts/setup_termux.sh emulator-5554
+```
+
+What this script does:
+- installs `com.termux` APK (auto-discovers latest arm64 release unless you override)
+- launches Termux once to complete bootstrap
+- installs packages (`TERMUX_PACKAGES`) as the Termux app user (not root)
+- verifies:
+  - `/data/data/com.termux/files/usr/bin/g++`
+  - `/data/data/com.termux/files/usr/bin/clang`
+
+Override APK source:
+
+```bash
+TERMUX_APK_URL="https://..." ./scripts/setup_termux.sh emulator-5554
+```
+
+or:
+
+```bash
+TERMUX_APK_PATH="/path/to/termux.apk" ./scripts/setup_termux.sh emulator-5554
+```
+
+Skip package install (install app/bootstrap only):
+
+```bash
+SKIP_TERMUX_PACKAGES=1 ./scripts/setup_termux.sh emulator-5554
+```
+
 ## Auto-start Frida on Emulator Launch
 
 Frida auto-start is enabled by default when launching GUI/headless scripts.
@@ -87,6 +126,18 @@ or
 
 ```bash
 DISABLE_FRIDA_AUTOSTART=1 ./scripts/launch_headless.sh
+```
+
+Termux auto-setup is disabled by default. Enable it on launch only when needed:
+
+```bash
+ENABLE_TERMUX_AUTOSTART=1 ./scripts/launch_gui.sh
+```
+
+or
+
+```bash
+ENABLE_TERMUX_AUTOSTART=1 ./scripts/launch_headless.sh
 ```
 
 ## Frida Quick Verify
@@ -130,6 +181,8 @@ For a more normal launcher/app experience, create an AVD with `google_apis` imag
 - AVD name: `pixel_personal`
 - System image: `system-images;android-30;aosp_atd;arm64-v8a`
 - Device profile: `pixel_2_xl`
+- `ENABLE_TERMUX_AUTOSTART=0`
+- `TERMUX_PACKAGES="clang lld make binutils patchelf python git"`
 
 Override with environment variables, for example:
 

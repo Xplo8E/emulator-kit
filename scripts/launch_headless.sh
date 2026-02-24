@@ -40,6 +40,9 @@ if [[ "$DISABLE_FRIDA_AUTOSTART" != "1" ]]; then
   EMU_PID=$!
   "$SCRIPT_DIR/wait_boot.sh" "$SERIAL"
   "$SCRIPT_DIR/setup_frida_server.sh" "$SERIAL"
+  if [[ "$ENABLE_TERMUX_AUTOSTART" == "1" ]]; then
+    "$SCRIPT_DIR/setup_termux.sh" "$SERIAL"
+  fi
   echo "[INFO] Emulator PID: $EMU_PID"
   wait "$EMU_PID"
 else
